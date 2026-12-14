@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import MemoView from "@/components/MemoView";
 import PagedMemoList from "@/components/PagedMemoList";
-import { ScheduleDayGrid, SchedulePeriodList } from "@/components/ScheduleCalendar";
+import { ScheduleDayGrid, SchedulePeriodList, ScheduleWeekCards } from "@/components/ScheduleCalendar";
 import { Button } from "@/components/ui/button";
 import { useInstance } from "@/contexts/InstanceContext";
 import { buildMemoCreatorFilter } from "@/helpers/resource-names";
@@ -204,29 +204,38 @@ const Calendar = () => {
               </div>
             </div>
           </section>
-          <section className="space-y-4 rounded-xl border bg-card p-4 sm:p-6" aria-label={t("schedule.all-items")}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-medium">{t("schedule.all-items")}</h2>
-              {selectedDayKey && (
-                <Button size="sm" variant="outline" onClick={() => setSelectedDayKey(null)}>
-                  {t("schedule.clear-filter")}
-                </Button>
-              )}
-            </div>
-            {isPending ? (
+          {view === "week" ? (
+            isPending ? (
               <p className="py-6 text-center text-sm text-muted-foreground" role="status">
                 {t("schedule.loading")}
               </p>
             ) : (
-              <SchedulePeriodList
-                memos={data?.memos ?? []}
-                days={visibleDays}
-                mode={view === "week" ? "week" : "month"}
-                anchorMonth={view === "month" ? anchor.getMonth() : undefined}
-                selectedDayKey={selectedDayKey}
-              />
-            )}
-          </section>
+              <ScheduleWeekCards days={visibleDays} groups={groups} selectedKey={selectedDayKey} />
+            )
+          ) : (
+            <section className="space-y-4 rounded-xl border bg-card p-4 sm:p-6" aria-label={t("schedule.all-items")}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-medium">{t("schedule.all-items")}</h2>
+                {selectedDayKey && (
+                  <Button size="sm" variant="outline" onClick={() => setSelectedDayKey(null)}>
+                    {t("schedule.clear-filter")}
+                  </Button>
+                )}
+              </div>
+              {isPending ? (
+                <p className="py-6 text-center text-sm text-muted-foreground" role="status">
+                  {t("schedule.loading")}
+                </p>
+              ) : (
+                <SchedulePeriodList
+                  memos={data?.memos ?? []}
+                  days={visibleDays}
+                  anchorMonth={anchor.getMonth()}
+                  selectedDayKey={selectedDayKey}
+                />
+              )}
+            </section>
+          )}
         </>
       )}
     </div>

@@ -26,6 +26,7 @@
     "all-items": "All items",
     "clear-filter": "Clear filter",
     "day-empty": "Nothing planned for this day.",
+    "week-day-empty": "Nothing today",
     "period-empty": "Nothing planned for this period.",
     "week-heading": "Week {{index}} of {{month}}"
   },

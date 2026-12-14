@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Calendar from "@/pages/Calendar";
+import { dateKey } from "@/lib/schedule-calendar";
 import { MemoSchema } from "@/types/proto/api/v1/memo_service_pb";
 
 const state = vi.hoisted(() => ({ memos: [] as unknown[] }));
@@ -72,14 +73,17 @@ vi.mock("@/contexts/InstanceContext", () => ({
 
 vi.mock("@/pages/Today", () => ({ default: () => null }));
 
-// The list card pulls in the editor and the markdown renderer; the calendar
-// only needs to know which day the list is filtered to.
+// The list cards pull in the editor and the markdown renderer; the calendar
+// only needs to know which day the grid selection landed on.
 vi.mock("@/components/ScheduleCalendar", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/components/ScheduleCalendar")>();
   return {
     ...actual,
     SchedulePeriodList: ({ selectedDayKey }: { selectedDayKey: string | null }) => (
       <div data-testid="period-list">{selectedDayKey ?? "all"}</div>
+    ),
+    ScheduleWeekCards: ({ selectedKey }: { selectedKey?: string | null }) => (
+      <div data-testid="week-cards">{selectedKey ?? "all"}</div>
     ),
   };
 });
@@ -115,7 +119,7 @@ describe("calendar day filter", () => {
 
   it("filters the list to the clicked day and clears the filter on a second click", () => {
     state.memos = [plannedMemo("today task")];
-    renderCalendar();
+    renderCalendar("month");
 
     const cell = screen.getByRole("button", { name: `${todayLabel()}, 1 items` });
     expect(screen.getByTestId("period-list")).toHaveTextContent("all");
@@ -131,12 +135,28 @@ describe("calendar day filter", () => {
 
   it("clears the filter when the period changes", () => {
     state.memos = [plannedMemo("today task")];
-    renderCalendar();
+    renderCalendar("month");
 
     fireEvent.click(screen.getByRole("button", { name: `${todayLabel()}, 1 items` }));
     expect(screen.getByTestId("period-list")).not.toHaveTextContent("all");
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByTestId("period-list")).toHaveTextContent("all");
+  });
+
+  it("highlights the clicked day's card in the week view and clears it on a second click", () => {
+    state.memos = [plannedMemo("today task")];
+    renderCalendar("week");
+
+    const cell = screen.getByRole("button", { name: `${todayLabel()}, 1 items` });
+    expect(screen.getByTestId("week-cards")).toHaveTextContent("all");
+
+    fireEvent.click(cell);
+    expect(screen.getByTestId("week-cards")).toHaveTextContent(dateKey(new Date()));
+    expect(cell).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(cell);
+    expect(screen.getByTestId("week-cards")).toHaveTextContent("all");
+    expect(cell).toHaveAttribute("aria-pressed", "false");
   });
 });

@@ -40,32 +40,14 @@ const plannedMemo = (name: string, content: string, start: string, end: string) 
     planEndTime: timestampFromDate(new Date(end)),
   });
 
-const weekDays = [day("2026-11-09"), day("2026-11-10"), day("2026-11-11"), day("2026-11-12"), day("2026-11-13"), day("2026-11-14"), day("2026-11-15")];
-
-const dayHeading = (date: Date) => `${date.toLocaleDateString("en-US", { month: "numeric", day: "numeric" })} ${date.toLocaleDateString("en-US", { weekday: "short" })}`;
+// Four full weeks of November 2026 (Nov 1 is a Sunday).
+const monthDays = Array.from({ length: 28 }, (_, index) => addDays(day("2026-11-01"), index));
 
 describe("schedule period list", () => {
-  it("groups the week view by day", () => {
-    const memos = [
-      plannedMemo("memos/a", "monday task", "2026-11-09T09:00:00", "2026-11-09T10:00:00"),
-      plannedMemo("memos/b", "wednesday task", "2026-11-11T09:00:00", "2026-11-11T10:00:00"),
-    ];
-
-    render(<SchedulePeriodList memos={memos} days={weekDays} mode="week" selectedDayKey={null} />);
-
-    expect(screen.getByText(dayHeading(weekDays[0]))).toBeInTheDocument();
-    expect(screen.getByText(dayHeading(weekDays[2]))).toBeInTheDocument();
-    expect(screen.getByText("monday task")).toBeInTheDocument();
-    expect(screen.getByText("wednesday task")).toBeInTheDocument();
-    // Days without items are not listed.
-    expect(screen.queryByText(dayHeading(weekDays[1]))).not.toBeInTheDocument();
-  });
-
   it("groups the month view by week", () => {
-    const days = Array.from({ length: 28 }, (_, index) => addDays(day("2026-11-01"), index));
     const memos = [plannedMemo("memos/a", "first week task", "2026-11-02T09:00:00", "2026-11-02T10:00:00")];
 
-    render(<SchedulePeriodList memos={memos} days={days} mode="month" anchorMonth={10} selectedDayKey={null} />);
+    render(<SchedulePeriodList memos={memos} days={monthDays} anchorMonth={10} selectedDayKey={null} />);
 
     expect(screen.getByText(/Week 1 of November/)).toBeInTheDocument();
     expect(screen.getByText("first week task")).toBeInTheDocument();
@@ -73,18 +55,18 @@ describe("schedule period list", () => {
 
   it("shows only the selected day", () => {
     const memos = [
-      plannedMemo("memos/a", "monday task", "2026-11-09T09:00:00", "2026-11-09T10:00:00"),
-      plannedMemo("memos/b", "wednesday task", "2026-11-11T09:00:00", "2026-11-11T10:00:00"),
+      plannedMemo("memos/a", "november 2 task", "2026-11-02T09:00:00", "2026-11-02T10:00:00"),
+      plannedMemo("memos/b", "november 4 task", "2026-11-04T09:00:00", "2026-11-04T10:00:00"),
     ];
 
-    render(<SchedulePeriodList memos={memos} days={weekDays} mode="week" selectedDayKey={dateKey(weekDays[2])} />);
+    render(<SchedulePeriodList memos={memos} days={monthDays} anchorMonth={10} selectedDayKey={dateKey(day("2026-11-04"))} />);
 
-    expect(screen.getByText("wednesday task")).toBeInTheDocument();
-    expect(screen.queryByText("monday task")).not.toBeInTheDocument();
+    expect(screen.getByText("november 4 task")).toBeInTheDocument();
+    expect(screen.queryByText("november 2 task")).not.toBeInTheDocument();
   });
 
   it("reports an empty period", () => {
-    render(<SchedulePeriodList memos={[]} days={weekDays} mode="week" selectedDayKey={null} />);
+    render(<SchedulePeriodList memos={[]} days={monthDays} anchorMonth={10} selectedDayKey={null} />);
 
     expect(screen.getByText("Nothing planned for this period.")).toBeInTheDocument();
   });

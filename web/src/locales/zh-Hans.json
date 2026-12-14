@@ -25,6 +25,7 @@
     "all-items": "全部事项",
     "clear-filter": "取消筛选",
     "day-empty": "这一天没有安排事项。",
+    "week-day-empty": "今日无事",
     "period-empty": "这段时间没有安排事项。",
     "week-heading": "{{month}}第{{index}}周"
   },

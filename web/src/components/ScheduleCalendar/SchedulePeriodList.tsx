@@ -8,10 +8,8 @@ import { useTranslate } from "@/utils/i18n";
 interface Props {
   /** Every memo planned inside the displayed period. */
   memos: Memo[];
-  /** Days covered by the period; the week view passes seven, the month view the whole grid. */
+  /** Days covered by the month grid. */
   days: Date[];
-  /** Week lists one section per day, month lists one section per week. */
-  mode: "week" | "month";
   /** Month the grid belongs to; days outside it are dimmed in the month view. */
   anchorMonth?: number;
   /** When set, only this day is listed. */
@@ -40,13 +38,12 @@ const DaySection = ({ day, items }: { day: Date; items: Memo[] }) => {
 };
 
 /**
- * Lists every memo planned in the displayed period.
+ * Lists every memo planned in the displayed month.
  *
- * The week view groups the items by day; the month view groups them by week
- * and keeps the day headings inside. Selecting a day in the grid above narrows
- * the list down to that single day.
+ * Items are grouped by week and keep the day headings inside. Selecting a day
+ * in the grid above narrows the list down to that single day.
  */
-const SchedulePeriodList = ({ memos, days, mode, anchorMonth, selectedDayKey }: Props) => {
+const SchedulePeriodList = ({ memos, days, anchorMonth, selectedDayKey }: Props) => {
   const t = useTranslate();
   const locale = i18n.language;
   const groups = useMemo(() => groupScheduledMemos(memos, days), [memos, days]);
@@ -55,20 +52,6 @@ const SchedulePeriodList = ({ memos, days, mode, anchorMonth, selectedDayKey }: 
     const day = days.find((item) => dateKey(item) === selectedDayKey);
     if (!day) return null;
     return <DaySection day={day} items={groups.get(selectedDayKey) ?? []} />;
-  }
-
-  if (mode === "week") {
-    const sections = days.map((day) => ({ day, items: groups.get(dateKey(day)) ?? [] })).filter((section) => section.items.length > 0);
-    if (sections.length === 0) {
-      return <p className="py-6 text-center text-sm text-muted-foreground">{t("schedule.period-empty")}</p>;
-    }
-    return (
-      <div className="mx-auto w-full max-w-2xl space-y-6">
-        {sections.map((section) => (
-          <DaySection key={dateKey(section.day)} day={section.day} items={section.items} />
-        ))}
-      </div>
-    );
   }
 
   const weeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, index) => days.slice(index * 7, index * 7 + 7));
